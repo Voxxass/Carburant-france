@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Carburants France</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script>if(typeof L.heatLayer==='undefined'){console.warn('leaflet.heat failed, loading fallback');
+document.write('<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"><\/script>')}</script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<div id="loader"><div class="ld">
+  <svg class="ld-spin" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" stroke-dasharray="90 150"><animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite"/></circle><defs><linearGradient id="lg"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs></svg>
+  <h2>Carburants France</h2><p id="ld-msg">Connexion…</p>
+</div></div>
+
+<aside id="sb">
+  <div class="sb-top">⛽</div>
+  <nav class="sb-nav">
+    <a href="#hero" class="sb-l active" data-s="hero" title="Accueil">🏠</a>
+    <a href="#map-sec" class="sb-l" data-s="map-sec" title="Carte">🗺️</a>
+    <a href="#rank-sec" class="sb-l" data-s="rank-sec" title="Classement">🏆</a>
+    <a href="#list-sec" class="sb-l" data-s="list-sec" title="Stations">🔎</a>
+    <a href="#evo-sec" class="sb-l" data-s="evo-sec" title="Évolution">📈</a>
+  </nav>
+  <div class="sb-bot">
+    <button id="btn-geo" class="sb-b" title="Me localiser">📍</button>
+    <button id="btn-theme" class="sb-b" title="Thème">🌙</button>
+  </div>
+</aside>
+
+<main id="main">
+<header id="hdr">
+  <h1>Carburants <span>France</span></h1>
+  <div class="hdr-fuel">
+    <button class="fp active" data-fuel="gazole"><i style="background:#3b82f6"></i>Gazole</button>
+    <button class="fp" data-fuel="sp95"><i style="background:#22c55e"></i>SP95</button>
+    <button class="fp" data-fuel="e10"><i style="background:#a855f7"></i>E10</button>
+    <button class="fp" data-fuel="sp98"><i style="background:#f59e0b"></i>SP98</button>
+    <button class="fp" data-fuel="e85"><i style="background:#14b8a6"></i>E85</button>
+    <button class="fp" data-fuel="gplc"><i style="background:#f43f5e"></i>GPLc</button>
+  </div>
+  <div class="hdr-act">
+    <button id="btn-cmp" class="hdr-btn">⚖️ <span id="cmp-count">0</span></button>
+    <button id="btn-trip" class="hdr-btn">🧮</button>
+    <button id="btn-fav" class="hdr-btn">❤️ <span id="fav-count">0</span></button>
+    <button id="btn-csv" class="hdr-btn">📥</button>
+  </div>
+</header>
+
+<section id="hero">
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-ic" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">💰</div><div class="kpi-bd"><span class="kpi-lb">Prix moyen</span><span class="kpi-vl mono" id="k-avg">—</span></div></div>
+    <div class="kpi kpi-g"><div class="kpi-ic" style="background:linear-gradient(135deg,#22c55e,#16a34a)">🟢</div><div class="kpi-bd"><span class="kpi-lb">Moins cher</span><span class="kpi-vl mono" id="k-min">—</span><span class="kpi-sub" id="k-min-n"></span></div></div>
+    <div class="kpi kpi-r"><div class="kpi-ic" style="background:linear-gradient(135deg,#ef4444,#dc2626)">🔴</div><div class="kpi-bd"><span class="kpi-lb">Plus cher</span><span class="kpi-vl mono" id="k-max">—</span><span class="kpi-sub" id="k-max-n"></span></div></div>
+    <div class="kpi"><div class="kpi-ic" style="background:linear-gradient(135deg,#f59e0b,#d97706)">🏪</div><div class="kpi-bd"><span class="kpi-lb">Stations</span><span class="kpi-vl mono" id="k-cnt">—</span><span class="kpi-sub" id="k-upd">—</span></div></div>
+  </div>
+</section>
+
+<!-- ═══════ ENHANCED MAP SECTION ═══════ -->
+<section id="map-sec">
+  <div class="sec-hd"><h2>🗺️ Carte interactive</h2>
+    <div class="sec-act"><button id="btn-fs" class="sec-btn">⛶ Plein écran</button></div>
+  </div>
+  <div class="map-box" id="map-box">
+
+    <!-- Map search bar -->
+    <div class="map-search" id="map-search">
+      <span class="map-search-icon">🔍</span>
+      <input type="text" id="map-q" placeholder="Rechercher une ville, adresse…" autocomplete="off"/>
+      <div id="map-suggestions" class="map-suggestions hidden"></div>
+    </div>
+
+    <!-- Map controls panel -->
+    <div class="map-controls" id="map-controls">
+      <h4>Couches</h4>
+      <label class="mc-toggle"><input type="checkbox" id="layer-dept" checked/><span class="mc-dot" style="background:#6366f1"></span>Départements</label>
+      <label class="mc-toggle"><input type="checkbox" id="layer-stations"/><span class="mc-dot" style="background:#22c55e"></span>Stations</label>
+      <label class="mc-toggle"><input type="checkbox" id="layer-heat"/><span class="mc-dot" style="background:#ef4444"></span>Carte de chaleur</label>
+      <hr class="mc-hr"/>
+      <h4>Recherche proximité</h4>
+      <div class="mc-radius">
+        <input type="range" id="mc-range" min="1" max="50" value="15"/>
+        <span id="mc-range-val">15 km</span>
+      </div>
+      <p class="mc-hint">Cliquez sur la carte pour chercher</p>
+      <hr class="mc-hr"/>
+      <div class="mc-stats" id="mc-stats">
+        <h4>Vue actuelle</h4>
+        <div id="mc-stats-body">—</div>
+      </div>
+    </div>
+
+    <!-- Map itself -->
+    <div id="map"></div>
+
+    <!-- Tooltip -->
+    <div id="mtt" class="mtt"></div>
+
+    <!-- Dept panel -->
+    <div id="dpanel" class="dpanel hidden">
+      <button id="dp-x" class="dp-x">✕</button>
+      <div id="dp-bd"></div>
+    </div>
+
+    <!-- Click info panel -->
+    <div id="click-panel" class="click-panel hidden">
+      <button id="cp-x" class="cp-x">✕</button>
+      <div id="cp-bd"></div>
+    </div>
+  </div>
+</section>
+
+<section id="rank-sec">
+  <div class="sec-hd"><h2>🏆 Classements</h2></div>
+  <div class="rank-grid">
+    <div class="card"><h3>🟢 Top 10 moins chers</h3><div id="r-cheap"></div></div>
+    <div class="card"><h3>🔴 Top 10 plus chers</h3><div id="r-exp"></div></div>
+    <div class="card card-full"><h3>🏷️ Prix par enseigne</h3><div id="r-brands" class="br-grid"></div></div>
+  </div>
+</section>
+
+<section id="list-sec">
+  <div class="sec-hd"><h2>🔎 Stations <span class="badge" id="st-total"></span></h2></div>
+  <div class="fbar">
+    <div class="f-search"><span>🔍</span><input id="f-q" placeholder="Ville, adresse, CP…"/></div>
+    <select id="f-dept"><option value="">Département</option></select>
+    <select id="f-brand"><option value="">Enseigne</option></select>
+    <select id="f-sort"><option value="price_asc">Prix ↑</option><option value="price_desc">Prix ↓</option></select>
+    <label class="f-chk"><input type="checkbox" id="f-hw"/><span>Hors autoroute</span></label>
+  </div>
+  <div id="st-grid" class="st-grid"></div>
+  <div id="paging" class="paging"></div>
+</section>
+
+<section id="evo-sec">
+  <div class="sec-hd"><h2 id="evo-t">📈 Évolution</h2></div>
+  <div class="evo-tabs"><button class="et active" data-d="7">7j</button><button class="et" data-d="30">30j</button><button class="et" data-d="90">3 mois</button><button class="et" data-d="365">1 an</button></div>
+  <div class="card chart-card"><canvas id="chart"></canvas></div>
+</section>
+</main>
+
+<div id="modal-bg" class="modal-bg hidden"><div id="modal" class="modal-box">
+  <button id="m-x" class="m-x">✕</button><div id="m-body"></div>
+</div></div>
+
+<div id="toast" class="toast"></div>
+
+<footer><div class="ft">
+  <span>⛽ Carburants France · <a href="https://www.prix-carburants.gouv.fr/" target="_blank">prix-carburants.gouv.fr</a></span>
+  <span id="ft-ts">—</span>
+</div></footer>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
