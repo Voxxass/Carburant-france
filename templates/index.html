@@ -73,26 +73,6 @@ document.write('<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js
   </div>
   <div class="map-box" id="map-box">
     
-    <!-- Map controls panel -->
-    <div class="map-controls" id="map-controls">
-      <h4>Couches</h4>
-      <label class="mc-toggle"><input type="checkbox" id="layer-dept" checked/><span class="mc-dot" style="background:#6366f1"></span>Départements</label>
-      <label class="mc-toggle"><input type="checkbox" id="layer-stations"/><span class="mc-dot" style="background:#22c55e"></span>Stations</label>
-      <label class="mc-toggle"><input type="checkbox" id="layer-heat"/><span class="mc-dot" style="background:#ef4444"></span>Carte de chaleur</label>
-      <hr class="mc-hr"/>
-      <h4>Recherche proximité</h4>
-      <div class="mc-radius">
-        <input type="range" id="mc-range" min="1" max="50" value="15"/>
-        <span id="mc-range-val">15 km</span>
-      </div>
-      <p class="mc-hint">Cliquez sur la carte pour chercher</p>
-      <hr class="mc-hr"/>
-      <div class="mc-stats" id="mc-stats">
-        <h4>Vue actuelle</h4>
-        <div id="mc-stats-body">—</div>
-      </div>
-    </div>
-
     <!-- Map itself -->
     <div id="map"></div>
 
